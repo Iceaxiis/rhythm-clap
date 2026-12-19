@@ -1,4 +1,4 @@
-package;
+package states;
 
 import flixel.FlxG;
 import flixel.FlxSprite;
@@ -9,6 +9,8 @@ import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
+import util.AssetPaths;
+
 /*
 * @author Gameaxis
 * @see Geometry Dash level ID 154206790 for a diagram and original implementation
@@ -37,7 +39,6 @@ class MenuState extends FlxState
 	override public function create()
 	{
 		super.create();
-
 		FlxG.sound.playMusic(AssetPaths.Menu__ogg, null, 1, true);
 		menuMusic = FlxG.sound.music;
 		menuMusic.volume = 0;
@@ -84,7 +85,7 @@ class MenuState extends FlxState
 
     				add(blackScreen);
 
-    				FlxTween.tween(blackScreen, {alpha: 1}, 1.5, {
+    				FlxTween.tween(blackScreen, {alpha: 1}, 0.85, {
         				ease: FlxEase.linear,
         				onComplete: function(_) {
             				FlxG.sound.music.stop();
@@ -134,7 +135,7 @@ class MenuState extends FlxState
 	
 public function addMenuVisuals()
 {
-    	startObj = new FlxText(FlxG.width / 2, FlxG.height / 2, 0, "Start", 16);
+    	startObj = new FlxText(FlxG.width / 2, FlxG.height / 2, 0, "Play", 16);
     	startObj.screenCenter(XY);
 
     	optionObj = new FlxText(FlxG.width / 2, startObj.y + startObj.height + 10, 0, "Settings", 16);

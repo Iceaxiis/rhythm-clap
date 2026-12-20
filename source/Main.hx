@@ -3,7 +3,7 @@ package;
 import flixel.FlxG;
 import flixel.FlxGame;
 import openfl.display.Sprite;
-import states.MenuState;
+import states.InitState;
 
 class Main extends Sprite
 {
@@ -11,6 +11,6 @@ class Main extends Sprite
 	{
 		super();
 		FlxG.autoPause = false;
-		addChild(new FlxGame(0, 0, MenuState));
+		addChild(new FlxGame(0, 0, InitState));
 	}
 }

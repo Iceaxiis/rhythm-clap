@@ -1,3 +1,4 @@
+
 package states;
 
 import flixel.FlxG;
@@ -9,7 +10,10 @@ import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
+import states.BrowseState;
+import substates.StateTransition;
 import util.AssetPaths;
+import util.Background;
 
 /*
 * @author Gameaxis
@@ -17,28 +21,41 @@ import util.AssetPaths;
 */
 class MenuState extends FlxState
 {
-	public var bottomLimit = 1;
-	public var upperLimit = 3;
-	public var select = 1;
-	public var room = 1;
-	public var allowed = true;
-	public var previousSelect = 1;
-	public var previousRoom = 1;
-	public var previousAllowed = true;
+	// TYPEIFY EVERYTHING
+	public var bottomLimit:Int = 1;
+	public var upperLimit:Int = 3;
+	public var select:Int = 1;
+	public var room:Int = 1;
+	public var allowed:Bool = true;
+	public var previousSelect:Int = 1;
+	public var previousRoom:Int = 1;
+	public var previousAllowed:Bool = true;
 	public var bpm:Float = 132;
 	public var currentBeat:Int = -1;
 	public var lastBeat:Int = -1;
 	public var beatText:FlxText;
 	public var menuMusic:FlxSound;
-	public var menuLogicStart = false;
-	public var menuVisualsRan = false;
+	public var menuLogicStart:Bool = false;
+	public var menuVisualsRan:Bool = false;
+	public var optionVisualsRan:Bool = false;
 	public var startObj:FlxText;
 	public var optionObj:FlxText;
 	public var quitObj:FlxText;
+	public var backObj:FlxText;
+	public var startX:Float;
+	public var optionX:Float;
+	public var quitX:Float;
+	public static var init:Bool = false;
 
 	override public function create()
 	{
 		super.create();
+		var background = Background.create();
+		add(background);
+		if (StateTransition.instance.isExiting)
+		{
+			StateTransition.instance.Exit();
+		}
 		FlxG.sound.playMusic(AssetPaths.Menu__ogg, null, 1, true);
 		menuMusic = FlxG.sound.music;
 		menuMusic.volume = 0;
@@ -107,34 +124,69 @@ class MenuState extends FlxState
 					// and then on to prevent
 					// a bug in which option 1, room 1,
 					// is clicked automatically
-					room = 1;
-					allowed = false;
-					new FlxTimer().start(0.2, function(_) {
-						allowed = true;
-					});
+
+					FlxTween.tween(backObj, {x: FlxG.width + 100}, 0.8, {
+        				ease: FlxEase.quartOut,
+						onUpdate: function(_) {
+							#if debug
+								trace("Back X: " + backObj.x);
+							#end
+						},
+						onComplete: function(_) {
+							remove(backObj);
+							optionVisualsRan = false;
+							room = 1;
+							new FlxTimer().start(0.2, function(_) {
+								allowed = true;
+							});
+						}
+    				});
+					   	FlxTween.tween(startObj, {x: startX}, 0.8, {
+        					ease: FlxEase.quartOut,
+							startDelay: 0.15
+    					});
+
+    					FlxTween.tween(optionObj, {x: optionX}, 0.8, {
+							// i heard WARPED wart
+        					ease: FlxEase.quartOut,
+        					startDelay: 0.30
+    					});
+
+					FlxTween.tween(quitObj, {x: quitX}, 0.8, {
+        				ease: FlxEase.quartOut,
+						startDelay: 0.50
+    				});
 				}
 			}
 		}
 		if (room == 1) {
 			// if hovered select option
-			if (FlxG.mouse.overlaps(startObj)) {
+			if (startObj != null && FlxG.mouse.overlaps(startObj)) {
 				select = 1;
-			} else if (FlxG.mouse.overlaps(optionObj)) {
+			} else if (optionObj != null && FlxG.mouse.overlaps(optionObj)) {
 				select = 2;
-			} else if (FlxG.mouse.overlaps(quitObj)) {
+			} else if (quitObj != null && FlxG.mouse.overlaps(quitObj)) {
 				select = 3;
 			}
+		}
+		if (room == 2 && backObj != null) {
+    		if (FlxG.mouse.overlaps(backObj)) {
+        		select = 1;
+    		}
 		}
 
 		// same goes for if select
 		startObj.color = (room == 1 && select == 1) ? FlxColor.YELLOW : FlxColor.WHITE;
 		optionObj.color = (room == 1 && select == 2) ? FlxColor.YELLOW : FlxColor.WHITE;
 		quitObj.color = (room == 1 && select == 3) ? FlxColor.YELLOW : FlxColor.WHITE;
+		if (backObj != null) {
+    		backObj.color = (room == 2 && select == 1) ? FlxColor.YELLOW : FlxColor.WHITE;
+		}
 	}
 	// Idk man I just like public functions
 	
-public function addMenuVisuals()
-{
+	public function addMenuVisuals()
+	{
     	startObj = new FlxText(FlxG.width / 2, FlxG.height / 2, 0, "Play", 16);
     	startObj.screenCenter(XY);
 
@@ -144,9 +196,9 @@ public function addMenuVisuals()
 		quitObj = new FlxText(FlxG.width / 2, optionObj.y + optionObj.height + 10, 0, "Quit", 16);
     	quitObj.screenCenter(X);
 
-    	var startX = startObj.x;
-    	var optionX = optionObj.x;
-		var quitX = quitObj.x;
+    	startX = startObj.x;
+    	optionX = optionObj.x;
+		quitX = quitObj.x;
 
     	startObj.x = FlxG.width + 100;
  		optionObj.x = FlxG.width + 100;
@@ -172,9 +224,39 @@ public function addMenuVisuals()
 			startDelay: 0.30
     	});
 	}
+	public function addOptionVisuals()
+	{
+		FlxTween.tween(startObj, {x: -300}, 0.8, {
+        	ease: FlxEase.quartOut
+    	});
+
+    	FlxTween.tween(optionObj, {x: -300}, 0.8, {
+			// i heard nether wart
+        	ease: FlxEase.quartOut,
+        	startDelay: 0.15
+    	});
+
+		FlxTween.tween(quitObj, {x: -300}, 0.8, {
+        	ease: FlxEase.quartOut,
+			startDelay: 0.30
+    	});
+		backObj = new FlxText(FlxG.width / 2, FlxG.height / 2, 0, "Back", 16);
+		backObj.screenCenter(XY);
+
+		var backX = backObj.x;
+		backObj.x = FlxG.width + 100;
+
+		add(backObj);
+
+		// slide it!
+		FlxTween.tween(backObj, {x: backX}, 0.8, {
+			ease: FlxEase.quartOut,
+			startDelay: 0.50
+		});
+	}
 	public function play() {
-		room = -1;
-		trace("playing game");
+		room = 0;
+		StateTransition.start(BrowseState.new);
 	}
 	public function beatHit()
 	{
@@ -198,6 +280,12 @@ public function addMenuVisuals()
 				addMenuVisuals();
 				menuVisualsRan = true;
 			}
+
+			if (room == 2 && optionVisualsRan == false) {
+				addOptionVisuals();
+				optionVisualsRan = true;
+			}
+
 			menuLogic();
 		}
     	if (menuMusic == null) return;
@@ -206,6 +294,7 @@ public function addMenuVisuals()
 
     	currentBeat = Math.floor(songPosition * bpm / 60000);
 
+		// FIXME: after song plays once and starts playing again (loop is set to true), beatHit() is never triggered again making it seem like the game died
     	if (currentBeat > lastBeat) {
         	lastBeat = currentBeat;
         	beatHit();

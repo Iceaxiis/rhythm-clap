@@ -1,1 +1,2 @@
-git add . && git commit --sign-off -m "$args"
+git add .
+git commit --sign-off -m $args

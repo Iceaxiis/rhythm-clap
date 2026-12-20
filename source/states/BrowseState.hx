@@ -11,13 +11,14 @@ class BrowseState extends FlxState {
 	{
 		super.create();
 
+		if (StateTransition.isTransitioning)
+		{
+    		StateTransition.finish();
+		}
+
 		// chess?
 		var background = Background.create();
 		add(background);
-        if (StateTransition.instance.isExiting)
-	    {
-		    StateTransition.instance.Exit();
-	    }
 	}
 	override public function update(elapsed)
 	{

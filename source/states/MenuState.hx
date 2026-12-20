@@ -52,10 +52,6 @@ class MenuState extends FlxState
 		super.create();
 		var background = Background.create();
 		add(background);
-		if (StateTransition.instance.isExiting)
-		{
-			StateTransition.instance.Exit();
-		}
 		FlxG.sound.playMusic(AssetPaths.Menu__ogg, null, 1, true);
 		menuMusic = FlxG.sound.music;
 		menuMusic.volume = 0;
@@ -255,8 +251,8 @@ class MenuState extends FlxState
 		});
 	}
 	public function play() {
-		room = 0;
-		StateTransition.start(BrowseState.new);
+    	room = 0;
+    	StateTransition.start(BrowseState.new);
 	}
 	public function beatHit()
 	{

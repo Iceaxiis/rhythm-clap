@@ -10,10 +10,15 @@ import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
+import openfl.Assets;
 import states.BrowseState;
 import substates.StateTransition;
 import util.AssetPaths;
 import util.Background;
+#if (cpp && desktop)
+import hxdiscord_rpc.DiscordClient;
+import hxdiscord_rpc.RichPresence;
+#end
 
 /*
 * @author Gameaxis
@@ -45,7 +50,8 @@ class MenuState extends FlxState
 	public var startX:Float;
 	public var optionX:Float;
 	public var quitX:Float;
-	public static var init:Bool = false;
+	public var discordPresence:Bool = false;
+	public var discordObj:FlxText;
 
 	override public function create()
 	{
@@ -130,6 +136,7 @@ class MenuState extends FlxState
 						},
 						onComplete: function(_) {
 							remove(backObj);
+							remove(discordObj);
 							optionVisualsRan = false;
 							room = 1;
 							new FlxTimer().start(0.2, function(_) {
@@ -137,21 +144,36 @@ class MenuState extends FlxState
 							});
 						}
     				});
-					   	FlxTween.tween(startObj, {x: startX}, 0.8, {
+					FlxTween.tween(discordObj, {x: FlxG.width + 100}, 0.8, {
+						ease: FlxEase.quartOut,
+						startDelay: 0.15,
+					});
+						FlxTween.tween(startObj, {x: startX}, 0.8, {
         					ease: FlxEase.quartOut,
-							startDelay: 0.15
+							startDelay: 0.30
     					});
 
     					FlxTween.tween(optionObj, {x: optionX}, 0.8, {
 							// i heard WARPED wart
         					ease: FlxEase.quartOut,
-        					startDelay: 0.30
+        					startDelay: 0.50
     					});
 
 					FlxTween.tween(quitObj, {x: quitX}, 0.8, {
         				ease: FlxEase.quartOut,
-						startDelay: 0.50
+						startDelay: 0.75
     				});
+				}
+				if (select == 2) {
+    				#if (cpp && desktop)
+    				discordPresence = !discordPresence;
+
+    				if (discordPresence) {
+        				enableDiscordPresence();
+    				} else {
+        				disableDiscordPresence();
+    				}
+    				#end
 				}
 			}
 		}
@@ -165,9 +187,11 @@ class MenuState extends FlxState
 				select = 3;
 			}
 		}
-		if (room == 2 && backObj != null) {
-    		if (FlxG.mouse.overlaps(backObj)) {
+		if (room == 2) {
+    		if (backObj != null && FlxG.mouse.overlaps(backObj)) {
         		select = 1;
+    		} else if (discordObj != null && FlxG.mouse.overlaps(discordObj)) {
+        		select = 2;
     		}
 		}
 
@@ -178,7 +202,37 @@ class MenuState extends FlxState
 		if (backObj != null) {
     		backObj.color = (room == 2 && select == 1) ? FlxColor.YELLOW : FlxColor.WHITE;
 		}
+		if (discordObj != null) {
+    		discordObj.text = "Discord Presence: " + (discordPresence ? "ON" : "OFF");
+
+    		#if (cpp && desktop)
+    		discordObj.color = (room == 2 && select == 2)
+        	? FlxColor.YELLOW
+        	: FlxColor.WHITE;
+    		#else
+    		discordObj.color = FlxColor.GRAY;
+    		#end
+		}
 	}
+	#if (cpp && desktop)
+		public function enableDiscordPresence()
+		{
+    		DiscordClient.initialize(Assets.getText(AssetPaths.DISCORD_APP_ID__txt));
+
+    		var presence = new RichPresence();
+    		presence.setText("Main menu", "Browsing menus");
+   			presence.setElapsed();
+
+    		DiscordClient.setPresence(presence);
+
+    		FlxG.signals.postUpdate.add(DiscordClient.update);
+		}
+
+		public function disableDiscordPresence()
+		{
+    		DiscordClient.shutdown();
+		}
+		#end
 	// Idk man I just like public functions
 	
 	public function addMenuVisuals()
@@ -222,33 +276,54 @@ class MenuState extends FlxState
 	}
 	public function addOptionVisuals()
 	{
-		FlxTween.tween(startObj, {x: -300}, 0.8, {
+    	FlxTween.tween(startObj, {x: -300}, 0.8, {
         	ease: FlxEase.quartOut
     	});
 
     	FlxTween.tween(optionObj, {x: -300}, 0.8, {
-			// i heard nether wart
         	ease: FlxEase.quartOut,
         	startDelay: 0.15
     	});
 
-		FlxTween.tween(quitObj, {x: -300}, 0.8, {
+    	FlxTween.tween(quitObj, {x: -300}, 0.8, {
         	ease: FlxEase.quartOut,
-			startDelay: 0.30
+        	startDelay: 0.30
     	});
-		backObj = new FlxText(FlxG.width / 2, FlxG.height / 2, 0, "Back", 16);
-		backObj.screenCenter(XY);
 
-		var backX = backObj.x;
-		backObj.x = FlxG.width + 100;
+    	backObj = new FlxText(FlxG.width / 2, FlxG.height / 2, 0, "Back", 16);
+    	backObj.screenCenter(XY);
 
-		add(backObj);
+    	discordObj = new FlxText(
+        	FlxG.width / 2,
+        	backObj.y + backObj.height + 15,
+        	0,
+        	"Discord Presence: OFF",
+        	16
+    	);
+    	discordObj.screenCenter(X);
 
-		// slide it!
-		FlxTween.tween(backObj, {x: backX}, 0.8, {
-			ease: FlxEase.quartOut,
-			startDelay: 0.50
-		});
+    	#if !hxcpp
+    		discordObj.color = FlxColor.GRAY;
+    	#end
+
+    	var backX = backObj.x;
+    	var discordX = discordObj.x;
+
+    	backObj.x = FlxG.width + 100;
+    	discordObj.x = FlxG.width + 100;
+
+    	add(backObj);
+    	add(discordObj);
+
+    	FlxTween.tween(backObj, {x: backX}, 0.8, {
+        	ease: FlxEase.quartOut,
+        	startDelay: 0.50
+    	});
+
+    	FlxTween.tween(discordObj, {x: discordX}, 0.8, {
+       		ease: FlxEase.quartOut,
+        	startDelay: 0.65
+    	});
 	}
 	public function play() {
     	room = 0;

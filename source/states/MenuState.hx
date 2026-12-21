@@ -12,6 +12,7 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import openfl.Assets;
 import states.BrowseState;
+import states.StateBrowser;
 import substates.StateTransition;
 import util.AssetPaths;
 import util.Background;
@@ -56,6 +57,10 @@ class MenuState extends FlxState
 	override public function create()
 	{
 		super.create();
+		if (StateTransition.isTransitioning)
+		{
+    		StateTransition.finish();
+		}
 		var background = Background.create();
 		add(background);
 		FlxG.sound.playMusic(AssetPaths.Menu__ogg, null, 1, true);
@@ -360,6 +365,11 @@ class MenuState extends FlxState
 			menuLogic();
 		}
     	if (menuMusic == null) return;
+		#if debug
+		if (FlxG.keys.justPressed.F3) {
+			StateTransition.start(StateBrowser.new);
+		}
+		#end
 
     	var songPosition:Float = menuMusic.time;
 

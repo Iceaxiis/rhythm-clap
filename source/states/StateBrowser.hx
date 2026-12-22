@@ -31,10 +31,22 @@ class StateBrowser extends FlxState
 		});
 
 		menuCard.add(menuButtonObj);
-
 		add(menuCard);
 
-        var browseCard = new Card(290, 20, 250, 120, "BrowseState");
+		var testCard = new Card(20, 160, 250, 120, "TestState");
+
+		testCard.setTitle("TestState");
+		testCard.setDescription("Crash handler test suite.");
+
+		var testButtonObj = new Button(145, 80, 85, 26, "Go", function()
+		{
+			StateTransition.start(TestState.new);
+		});
+
+		testCard.add(testButtonObj);
+		add(testCard);
+
+		var browseCard = new Card(290, 20, 250, 120, "BrowseState");
 
 		browseCard.setTitle("BrowseState");
 		browseCard.setDescription("Browse available content.");
@@ -45,7 +57,6 @@ class StateBrowser extends FlxState
 		});
 
 		browseCard.add(browseButtonObj);
-
 		add(browseCard);
 	}
 }

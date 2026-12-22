@@ -27,8 +27,8 @@ $formattedArgs = $args | ForEach-Object { "-$_" }
 $file = "source/backend/Game.hx"
 $content = Get-Content $file -Raw
 
-if (Test-Path "export/hl/") {
-    Remove-Item "export/hl/" -Recurse -Force
+if (Test-Path "export/windows/") {
+    Remove-Item "export/windows/" -Recurse -Force
 }
 $content = [regex]::Replace(
     $content,
